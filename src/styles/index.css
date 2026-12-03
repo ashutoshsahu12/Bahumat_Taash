@@ -344,6 +344,134 @@ body,
   background-repeat: no-repeat;
 }
 
+.bb .screen.form {
+  max-height: 96dvh;
+  overflow: hidden;
+  border: none;
+  border-radius: 36px;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(12, 44, 30, 0.82) 55%,
+    rgba(12, 44, 30, 0.45) 85%,
+    rgba(12, 44, 30, 0) 100%
+  );
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 0 40px 18px rgba(12, 44, 30, 0.55);
+  padding: 20px 28px;
+}
+
+.bb:has(> .screen.form) {
+  display: flex;
+  width: 100vw;
+  height: 100dvh;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(8px, 1.5dvh, 16px);
+}
+
+.bb .screen.form {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: clamp(6px, 1.1dvh, 12px);
+  padding: clamp(10px, 1.8dvh, 20px) 24px;
+  background-image:
+    linear-gradient(
+      180deg,
+      rgba(12, 36, 25, 0.58) 0%,
+      rgba(12, 36, 25, 0.72) 100%
+    ),
+    url("/images/Mumbai & Pune.png");
+  background-size: 100% 100%;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+.bb .screen.form > .logo {
+  font-size: clamp(1.35rem, 2.8dvh, 2rem);
+  line-height: 1.05;
+}
+
+.bb .screen.form > .logo .crown {
+  width: auto;
+  height: clamp(24px, 3.6dvh, 36px);
+}
+
+.bb .screen.form .namerow .field input[type="text"] {
+  height: clamp(34px, 4.4dvh, 42px);
+}
+
+.bb .screen.form > .seg.two .gbtn {
+  padding: clamp(6px, 1dvh, 10px) 16px;
+}
+
+.bb .screen.form > .swap {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.bb .screen.form .swap > .panel {
+  min-height: 0;
+  gap: clamp(6px, 1dvh, 12px);
+  padding-block: clamp(10px, 1.6dvh, 16px);
+}
+
+.bb .screen.form .swap > .panel .gbtn.green.big {
+  height: clamp(36px, 4.6dvh, 46px);
+}
+
+.bb .screen.form > .mt-2.w-full {
+  gap: clamp(4px, 0.8dvh, 8px);
+  padding-block: clamp(4px, 0.8dvh, 8px);
+}
+
+.bb .screen.form > .mt-2.w-full > p {
+  margin-bottom: clamp(0px, 0.3dvh, 3px);
+}
+
+.bb .screen.form > .mt-2.w-full .grid {
+  gap: clamp(4px, 0.8dvh, 8px);
+}
+
+.bb .screen.form > .gbtn.blue.big {
+  height: clamp(34px, 4.4dvh, 44px);
+}
+
+.bb .screen.form > .install .gbtn {
+  height: clamp(26px, 3.2dvh, 32px);
+}
+
+.bb .screen.form > .newslink {
+  flex: 0 0 auto;
+  padding-block: clamp(0px, 0.3dvh, 3px);
+}
+
+.bb .screen.form > .tips {
+  min-height: 0;
+  font-size: clamp(9px, 1.1dvh, 12px);
+}
+
+@media (max-height: 820px) {
+  .bb:has(> .screen.form) {
+    padding: clamp(6px, 1dvh, 10px);
+  }
+
+  .bb .screen.form {
+    gap: clamp(4px, 0.75dvh, 7px);
+    padding-block: clamp(8px, 1.2dvh, 12px);
+  }
+
+  .bb .screen.form > .logo {
+    font-size: clamp(1.2rem, 2.5dvh, 1.7rem);
+  }
+
+  .bb .screen.form .swap > .panel {
+    gap: clamp(4px, 0.75dvh, 6px);
+    padding-block: clamp(8px, 1.3dvh, 11px);
+  }
+}
+
 .bb .centre {
   position: relative;
 }
@@ -722,12 +850,6 @@ body,
     gap: 8px;
   }
 
-  @media (max-height: 700px) {
-    .bb .screen.game-screen > .game-activity-row {
-      display: none;
-    }
-  }
-
   .gbtn-action {
     min-height: 36px;
     gap: 4px;
@@ -771,5 +893,77 @@ body,
   .game-roll-center {
     width: clamp(104px, 30vw, 126px);
     gap: 4px;
+  }
+}
+
+@media (max-height: 700px) and (max-width: 420px) {
+  .bb .screen.game-screen > .game-activity-row {
+    display: none;
+  }
+}
+
+.bb img {
+  max-width: 100%;
+}
+
+@media (max-width: 767px) {
+  html,
+  body,
+  #root,
+  .bb {
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .bb:has(> .screen.form) {
+    align-items: stretch;
+    padding:
+      max(8px, env(safe-area-inset-top, 0px))
+      clamp(8px, 3vw, 16px)
+      max(8px, env(safe-area-inset-bottom, 0px));
+  }
+
+  .bb .screen.form {
+    width: 100%;
+    max-width: 640px;
+    max-height: 100%;
+    justify-content: flex-start;
+    overflow-x: hidden;
+    overflow-y: auto;
+    padding-inline: clamp(10px, 4vw, 20px);
+    border-radius: clamp(18px, 5vw, 30px);
+    scrollbar-width: thin;
+  }
+
+  .bb .screen.form > * {
+    flex-shrink: 0;
+  }
+
+  .bb .screen.form > .swap {
+    flex: 0 0 auto;
+  }
+}
+
+@media (min-width: 768px) {
+  .bb .screen.form {
+    width: min(100%, 680px);
+    max-width: 680px;
+    padding-inline: clamp(24px, 4vw, 40px);
+  }
+}
+
+@media (min-width: 1024px) {
+  .bb .screen.form {
+    width: min(100%, 720px);
+    max-width: 720px;
+  }
+
+  .game-turn-dock {
+    max-width: min(100%, 920px);
+  }
+
+  .game-control-panel {
+    gap: clamp(16px, 2vw, 28px);
+    padding: clamp(10px, 1.3vw, 18px);
   }
 }

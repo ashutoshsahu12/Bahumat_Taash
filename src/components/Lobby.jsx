@@ -40,7 +40,7 @@ export default function Lobby({
   const currentStateData = STATE_REGIONS[selectedState] || STATE_REGIONS.maharashtra;
 
   return (
-    <div className="flex flex-col gap-4 w-full max-w-[420px] mx-auto text-[#f6f1ff]">
+    <div className="flex flex-col gap-4 w-full max-w-[640px] mx-auto text-[#f6f1ff]">
       {/* Room Ticket Banner */}
       <div className="ticket bg-[#23154d] border-2 border-amber-400/40 rounded-2xl p-4 flex flex-col items-center gap-2 shadow-xl relative overflow-hidden">
         <div className="absolute top-0 right-0 w-24 h-24 bg-gradient-to-bl from-amber-400/10 to-transparent pointer-events-none" />
