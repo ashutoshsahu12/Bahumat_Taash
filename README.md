@@ -134,3 +134,15 @@ npm start
 ```
 Open `http://localhost:8080`.
 
+## Firebase Authentication
+
+Email/password registration and login, Google sign-in (including Gmail accounts), and Facebook sign-in use Firebase Authentication.
+
+1. Create a Firebase project and register a web app.
+2. In Firebase Console, enable **Email/Password**, **Google**, and **Facebook** under Authentication → Sign-in method. Facebook also requires a Facebook App ID and secret in Firebase; use the OAuth redirect URI shown by Firebase in the Facebook app settings.
+3. Add `localhost` and your deployed hostname to Firebase Authentication's authorized domains.
+4. Copy `.env.example` to `.env.local` and fill in the web app's Firebase config values. These `VITE_` values are included in the client bundle; do not put provider secrets in them.
+5. Restart the dev server, or set the same environment variables in the production build environment before running `npm run build`.
+
+After email/password registration, the new account is signed out and prompted to log in. Successful email, Google, or Facebook sign-in opens `/play.html`.
+

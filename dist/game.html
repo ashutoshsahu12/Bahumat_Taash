@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Bahumat Taash</title>
+    <meta name="description" content="A property-trading board game you play with friends in a private room." />
+    <meta name="theme-color" content="#120A2E" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Bahumat Taash" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <link rel="manifest" href="/business/manifest.webmanifest" />
+    <link rel="icon" href="/business/icon-192.png" />
+    <link rel="apple-touch-icon" href="/business/apple-touch-icon.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      html, body {
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+      }
+      body {
+        display: flex;
+        background: #120a2e;
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      }
+      .game-background {
+        position: fixed;
+        top: 0;
+        bottom: 0;
+        left: 0;
+        z-index: 0;
+        width: 65%;
+        height: 100%;
+        -o-object-fit: cover;
+           object-fit: cover;
+        filter: brightness(0.1);
+        pointer-events: none;
+      }
+      .game-background-panel {
+        position: relative;
+        display: flex;
+        z-index: 1;
+        width: 65% !important;
+        height: 100%;
+        flex: 0 0 65%;
+        align-items: center;
+        padding: clamp(32px, 7vw, 100px);
+      }
+      .game-background-panel::before {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(90deg, rgba(13, 8, 31, 0.6), rgba(13, 8, 31, 0.08));
+        content: "";
+        pointer-events: none;
+      }
+      .hero-content {
+        position: relative;
+        width: min(100%, 680px);
+        color: #ffffff;
+      }
+      .hero-emblem {
+        display: block;
+        width: clamp(82px, 10vw, 136px);
+        height: auto;
+        margin: 0 0 28px -8px;
+        mix-blend-mode: screen;
+      }
+      .hero-eyebrow {
+        margin: 0 0 12px;
+        color: #f0d47f;
+        font-size: 12px;
+        font-weight: 800;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+      }
+      .hero-title {
+        max-width: 650px;
+        margin: 0;
+        font-family: "Plus Jakarta Sans", sans-serif;
+        font-size: clamp(38px, 5.2vw, 76px);
+        font-weight: 800;
+        letter-spacing: -0.065em;
+        line-height: 1.04;
+        text-wrap: balance;
+      }
+      .hero-title span {
+        color: #e4c36b;
+      }
+      .hero-description {
+        max-width: 470px;
+        margin: 20px 0 28px;
+        color: rgba(255, 255, 255, 0.82);
+        font-size: clamp(14px, 1.2vw, 17px);
+        line-height: 1.65;
+      }
+      .hero-highlights {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 9px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+      .hero-highlights li {
+        padding: 9px 13px;
+        border: 1px solid rgba(240, 212, 127, 0.38);
+        border-radius: 999px;
+        background: rgba(22, 14, 43, 0.48);
+        color: #fff4d2;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.02em;
+      }
+      .game-sidebar {
+        position: relative;
+        z-index: 2;
+        display: flex;
+        width: 35%;
+        height: 100%;
+        flex: 0 0 35%;
+        align-items: center;
+        justify-content: center;
+        overflow-y: auto;
+        padding: clamp(20px, 4vw, 48px);
+        background: #ffffff;
+      }
+      .auth-panel {
+        width: 100%;
+        max-width: 400px;
+        margin: auto;
+        color: #241443;
+      }
+      .auth-brand {
+        margin: 0 0 8px;
+        color: #987324;
+        font-size: 12px;
+        font-weight: 800;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+      }
+      .auth-title {
+        margin: 0;
+        font-family: "Plus Jakarta Sans", sans-serif;
+        font-size: clamp(24px, 2.2vw, 34px);
+        font-weight: 800;
+        letter-spacing: -0.04em;
+      }
+      .auth-description {
+        margin: 8px 0 24px;
+        color: #6b6478;
+        font-size: 14px;
+        line-height: 1.5;
+      }
+      .auth-tabs {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 4px;
+        margin-bottom: 22px;
+        padding: 4px;
+        border-radius: 12px;
+        background: #f2f0f5;
+      }
+      .auth-providers {
+        display: grid;
+        gap: 10px;
+        margin-bottom: 16px;
+      }
+      .auth-providers[hidden],
+      .auth-divider[hidden] {
+        display: none;
+      }
+      .auth-provider {
+        display: flex;
+        min-height: 46px;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        border: 1px solid #ded9e7;
+        border-radius: 10px;
+        background: #ffffff;
+        color: #241443;
+        cursor: pointer;
+        font: inherit;
+        font-size: 14px;
+        font-weight: 700;
+      }
+      .auth-provider:hover {
+        background: #f8f6fa;
+      }
+      .auth-provider:disabled {
+        cursor: wait;
+        opacity: 0.65;
+      }
+      .provider-mark {
+        display: inline-grid;
+        width: 20px;
+        height: 20px;
+        place-items: center;
+        border-radius: 4px;
+        font-size: 16px;
+        font-weight: 800;
+      }
+      .provider-mark.google {
+        color: #4285f4;
+      }
+      .provider-mark.facebook {
+        background: #1877f2;
+        color: #ffffff;
+        font-family: Arial, sans-serif;
+        font-size: 17px;
+      }
+      .auth-divider {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin: 0 0 16px;
+        color: #827b8e;
+        font-size: 12px;
+      }
+      .auth-divider::before,
+      .auth-divider::after {
+        height: 1px;
+        flex: 1;
+        background: #e8e4ed;
+        content: "";
+      }
+      .auth-tab {
+        min-height: 40px;
+        border: 0;
+        border-radius: 9px;
+        background: transparent;
+        color: #6b6478;
+        cursor: pointer;
+        font: inherit;
+        font-size: 13px;
+        font-weight: 700;
+      }
+      .auth-tab[aria-selected="true"] {
+        background: #ffffff;
+        box-shadow: 0 1px 5px rgba(36, 20, 67, 0.12);
+        color: #241443;
+      }
+      .auth-form {
+        display: grid;
+        gap: 15px;
+      }
+      .auth-field {
+        display: grid;
+        gap: 7px;
+        color: #34284d;
+        font-size: 13px;
+        font-weight: 700;
+      }
+      .auth-field[hidden] {
+        display: none;
+      }
+      .auth-field input {
+        width: 100%;
+        min-height: 46px;
+        padding: 0 13px;
+        border: 1px solid #ded9e7;
+        border-radius: 10px;
+        outline: none;
+        background: #ffffff;
+        color: #241443;
+        font: inherit;
+        font-size: 14px;
+      }
+      .auth-field input:focus {
+        border-color: #b48b37;
+        box-shadow: 0 0 0 3px rgba(180, 139, 55, 0.16);
+      }
+      .auth-stay {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: #6b6478;
+        font-size: 13px;
+        cursor: pointer;
+      }
+      .auth-stay[hidden] {
+        display: none;
+      }
+      .auth-stay input {
+        width: 16px;
+        height: 16px;
+        margin: 0;
+        accent-color: #a77a25;
+      }
+      .auth-switch {
+        margin: 2px 0 -7px;
+        color: #6b6478;
+        font-size: 13px;
+        text-align: center;
+      }
+      .auth-switch button {
+        padding: 0;
+        border: 0;
+        background: none;
+        color: #8d681f;
+        cursor: pointer;
+        font: inherit;
+        font-weight: 800;
+        text-decoration: underline;
+        text-underline-offset: 2px;
+      }
+      .auth-submit {
+        min-height: 48px;
+        margin-top: 3px;
+        border: 0;
+        border-radius: 10px;
+        background: linear-gradient(135deg, #d7b45b, #a77a25);
+        color: #241443;
+        cursor: pointer;
+        font: inherit;
+        font-size: 14px;
+        font-weight: 800;
+      }
+      .auth-submit:hover {
+        filter: brightness(1.05);
+      }
+      .auth-status {
+        min-height: 18px;
+        margin: 14px 0 0;
+        color: #6b6478;
+        font-size: 12px;
+        line-height: 1.5;
+      }
+      @media (max-width: 767px) {
+        body {
+          display: block;
+          min-height: 100dvh;
+          background: #ffffff;
+        }
+        .game-background {
+          display: none;
+        }
+        .game-background-panel {
+          display: none;
+        }
+        .game-sidebar {
+          width: 100%;
+          height: 100dvh;
+          min-height: 100dvh;
+          flex: none;
+          align-items: center;
+          padding:
+            max(24px, env(safe-area-inset-top, 0px))
+            clamp(20px, 6vw, 32px)
+            max(24px, env(safe-area-inset-bottom, 0px));
+        }
+        .auth-title {
+          font-size: clamp(22px, 6vw, 30px);
+        }
+        .auth-description {
+          margin-bottom: 14px;
+        }
+        .auth-tabs {
+          margin-bottom: 14px;
+        }
+        .auth-form {
+          gap: 10px;
+        }
+      }
+    </style>
+    <script type="module" crossorigin src="/assets/game-PZr3bs3z.js"></script>
+    <link rel="modulepreload" crossorigin href="/assets/modulepreload-polyfill-B5Qt9EMX.js">
+  </head>
+  <body class="h-dvh w-full">
+    <video
+      class="game-background"
+      autoplay
+      loop
+      muted
+      playsinline
+      aria-hidden="true"
+      tabindex="-1"
+    >
+      <source src="/videos/monopoly-background.mp4" type="video/mp4" />
+    </video>
+    <main class="game-background-panel" aria-label="Bahumat Taash">
+      <div class="hero-content">
+        <img
+          class="hero-emblem"
+          src="/images/bahumat-taash-gold-board-emblem.png"
+          alt="Bahumat Taash emblem"
+        />
+        <p class="hero-eyebrow">The Indian Monopoly-style board game</p>
+        <h1 class="hero-title">Build your empire <span>across India.</span></h1>
+        <p class="hero-description">
+          Claim iconic cities, make bold trades, and outplay your rivals on the road to becoming a legend.
+        </p>
+        <ul class="hero-highlights" aria-label="Game highlights">
+          <li>Own Indian cities</li>
+          <li>Trade with rivals</li>
+          <li>Rule the board</li>
+        </ul>
+      </div>
+    </main>
+    <aside class="game-sidebar" aria-label="Player account">
+      <section class="auth-panel" aria-labelledby="auth-title">
+        <p class="auth-brand">Bahumat Taash</p>
+        <h1 class="auth-title" id="auth-title">Welcome back</h1>
+        <p class="auth-description" id="auth-description">Log in to continue your game.</p>
+
+        <div class="auth-tabs" role="tablist" aria-label="Account options">
+          <button class="auth-tab" type="button" role="tab" aria-selected="true" data-auth-mode="login">
+            Log in
+          </button>
+          <button class="auth-tab" type="button" role="tab" aria-selected="false" data-auth-mode="register">
+            Create account
+          </button>
+        </div>
+
+        <div class="auth-providers" id="auth-providers">
+          <button class="auth-provider" type="button" data-auth-provider="google">
+            <span class="provider-mark google" aria-hidden="true">G</span>
+            Continue with Google
+          </button>
+          <button class="auth-provider" type="button" data-auth-provider="facebook">
+            <span class="provider-mark facebook" aria-hidden="true">f</span>
+            Continue with Facebook
+          </button>
+        </div>
+        <p class="auth-divider" id="auth-divider">or continue with email</p>
+
+        <form class="auth-form" id="auth-form">
+          <label class="auth-field" id="name-field" hidden>
+            Player name
+            <input name="name" type="text" autocomplete="nickname" minlength="2" />
+          </label>
+          <label class="auth-field">
+            Email address
+            <input name="email" type="email" autocomplete="email" placeholder="you@example.com" required />
+          </label>
+          <label class="auth-field">
+            Password
+            <input name="password" type="password" autocomplete="current-password" required />
+          </label>
+          <label class="auth-field" id="confirm-field" hidden>
+            Confirm password
+            <input name="confirmPassword" type="password" autocomplete="new-password" />
+          </label>
+          <label class="auth-stay" id="stay-field">
+            <input name="stayLoggedIn" type="checkbox" />
+            Stay logged in
+          </label>
+          <p class="auth-switch">
+            <span id="auth-switch-text">Don’t have an account?</span>
+            <button type="button" id="auth-switch-button">Create account</button>
+          </p>
+          <button class="auth-submit" id="auth-submit" type="submit">Log in</button>
+        </form>
+        <p class="auth-status" id="auth-status" role="status" aria-live="polite">
+          Set up Firebase Authentication to enable account sign-in.
+        </p>
+      </section>
+    </aside>
+
+  </body>
+</html>
