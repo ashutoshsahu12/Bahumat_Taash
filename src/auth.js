@@ -1,10 +1,8 @@
-import { initializeApp } from "@firebase/app";
 import {
   browserLocalPersistence,
   browserSessionPersistence,
   createUserWithEmailAndPassword,
   FacebookAuthProvider,
-  getAuth,
   GoogleAuthProvider,
   setPersistence,
   signInWithEmailAndPassword,
@@ -12,6 +10,7 @@ import {
   signOut,
   updateProfile
 } from "@firebase/auth";
+import { getFirebaseAuth, missingFirebaseConfig } from "./firebase";
 
 const authForm = document.getElementById("auth-form");
 const authTabs = document.querySelectorAll("[data-auth-mode]");
@@ -32,29 +31,19 @@ const passwordInput = authForm.elements.namedItem("password");
 const confirmPasswordInput = authForm.elements.namedItem("confirmPassword");
 const stayLoggedInInput = authForm.elements.namedItem("stayLoggedIn");
 
-const firebaseConfig = {
-  apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
-  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
-  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID,
-  appId: import.meta.env.VITE_FIREBASE_APP_ID
-};
-const missingConfig = Object.entries(firebaseConfig)
-  .filter(([, value]) => !value)
-  .map(([key]) => `VITE_FIREBASE_${key.replace(/[A-Z]/g, (letter) => `_${letter}`).toUpperCase()}`);
-
 let auth = null;
 let authMode = "login";
 let initializationError = "";
 
-if (missingConfig.length === 0) {
+if (missingFirebaseConfig.length === 0) {
   try {
-    auth = getAuth(initializeApp(firebaseConfig));
+    auth = getFirebaseAuth();
   } catch (error) {
     initializationError = error.message;
     authStatus.textContent = `Firebase could not be initialized: ${initializationError}`;
   }
 } else {
-  authStatus.textContent = `Authentication is not configured. Add ${missingConfig.join(", ")} to .env.local.`;
+  authStatus.textContent = `Authentication is not configured. Add ${missingFirebaseConfig.join(", ")} to .env.local.`;
 }
 
 const setAuthMode = (mode, statusMessage) => {
@@ -78,8 +67,8 @@ const setAuthMode = (mode, statusMessage) => {
   authSubmit.textContent = isRegister ? "Create account" : "Log in";
   authSwitchText.textContent = isRegister ? "Already have an account?" : "Don’t have an account?";
   authSwitchButton.textContent = isRegister ? "Log in" : "Create account";
-  authStatus.textContent = statusMessage || (missingConfig.length
-    ? `Authentication is not configured. Add ${missingConfig.join(", ")} to .env.local.`
+  authStatus.textContent = statusMessage || (missingFirebaseConfig.length
+    ? `Authentication is not configured. Add ${missingFirebaseConfig.join(", ")} to .env.local.`
     : initializationError
       ? `Firebase could not be initialized: ${initializationError}`
       : "Use your Google, Facebook, or email account to log in.");
@@ -117,11 +106,15 @@ const openGame = (user) => {
     if (savedProfile === null || typeof savedProfile !== "object" || Array.isArray(savedProfile)) {
       throw new Error("Saved player profile has an invalid format.");
     }
+    const sameAccount = savedProfile.authUid === user.uid;
     const emailName = user.email ? user.email.split("@")[0] : "";
     localStorage.setItem("bb:profile", JSON.stringify({
-      ...savedProfile,
-      name: user.displayName || emailName || savedProfile.name || "",
-      photo: user.photoURL || savedProfile.photo || null
+      ...(sameAccount ? savedProfile : {}),
+      authUid: user.uid,
+      name: sameAccount
+        ? savedProfile.name || user.displayName || emailName || ""
+        : user.displayName || emailName || "",
+      photo: user.photoURL || (sameAccount ? savedProfile.photo : null) || null
     }));
   } catch (error) {
     authStatus.textContent = `You are signed in, but your player profile could not be saved: ${error.message}`;

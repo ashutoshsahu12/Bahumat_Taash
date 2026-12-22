@@ -19,6 +19,8 @@ const rooms = new Map();
 
 const normalizeRoomCode = (value) => String(value || '').trim().toUpperCase();
 const isValidRoomCode = (code) => /^[A-Z0-9]{6}$/.test(code);
+const isValidPlayerId = (value) => /^\d{10}$/.test(String(value || ''));
+const normalizePlayerName = (value) => String(value || '').trim().toLowerCase();
 const makeRoomCode = () => {
   let code;
   do {
@@ -48,10 +50,12 @@ function broadcastToRoom(code, payload, excludedClient = null) {
   });
 }
 
-function createRoomRecord({ code, seats, minutes, missLimit, state, name, token, playerToken, photo }) {
+function createRoomRecord({ code, seats, minutes, missLimit, state, name, token, playerToken, playerId, photo }) {
   const roomCode = normalizeRoomCode(code || makeRoomCode());
   if (!isValidRoomCode(roomCode)) throw new Error('Room codes must be 6 letters or numbers.');
   if (rooms.has(roomCode)) throw new Error('That room code is already in use. Try again.');
+  const normalizedPlayerId = String(playerId || '');
+  if (!isValidPlayerId(normalizedPlayerId)) throw new Error('A valid 10-digit player ID is required.');
 
   const hostName = String(name || 'Host').trim() || 'Host';
   const hostAuthToken = token || Math.random().toString(36).slice(2, 12);
@@ -70,7 +74,7 @@ function createRoomRecord({ code, seats, minutes, missLimit, state, name, token,
     players: Array.from({ length: Math.max(2, Math.min(6, Number(seats) || 4)) }, (_, seat) => (
       seat === 0
         ? {
-            id: 'p-0',
+            id: normalizedPlayerId,
             seat: 0,
             token: playerToken || 'pawn',
             name: hostName,
@@ -214,6 +218,19 @@ wss.on('connection', (ws) => {
           sendError(data.requestId, 'That match has already started.');
           return;
         }
+        const name = String(data.name || '').trim();
+        const playerId = String(data.playerId || '');
+        if (!name || name.length > 12 || !isValidPlayerId(playerId)) {
+          sendError(data.requestId, 'A valid in-game name and 10-digit player ID are required.');
+          return;
+        }
+        if (room.players.some((player) => player && (
+          player.id === playerId ||
+          normalizePlayerName(player.name) === normalizePlayerName(name)
+        ))) {
+          sendError(data.requestId, 'That player or in-game name is already in this room.');
+          return;
+        }
         const seat = room.players.findIndex((player) => player === null);
         if (seat === -1) {
           sendError(data.requestId, 'That room is full.');
@@ -222,10 +239,10 @@ wss.on('connection', (ws) => {
 
         const token = Math.random().toString(36).substring(2, 12);
         const newPlayer = {
-          id: `p-${seat}`,
+          id: playerId,
           seat,
           token: data.token || 'crown',
-          name: String(data.name || `Player ${seat + 1}`).trim() || `Player ${seat + 1}`,
+          name,
           color: ['#FFC83D', '#34D27B', '#49A6FF', '#FF5568', '#B55FE6', '#FF8A1F'][seat % 6],
           photo: data.photo || null,
           isHost: false,

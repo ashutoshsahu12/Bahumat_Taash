@@ -146,3 +146,12 @@ Email/password registration and login, Google sign-in (including Gmail accounts)
 
 After email/password registration, the new account is signed out and prompted to log in. Successful email, Google, or Facebook sign-in opens `/play.html`.
 
+### Player Names and IDs
+
+The first time an authenticated player opens the game, they must choose a unique in-game name. Firestore reserves names case-insensitively and assigns each account a unique 10-digit player ID.
+
+1. Enable **Cloud Firestore** in the Firebase project.
+2. Publish the rules in [`firestore.rules`](./firestore.rules) from Firebase Console → Firestore Database → Rules. Profile registration requires these rules to prevent duplicate names and IDs.
+
+The Settings dropdown's **Log out** action signs out of Firebase Authentication and returns to `/game.html`.
+

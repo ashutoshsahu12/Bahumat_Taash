@@ -1,6 +1,8 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
+import { onAuthStateChanged } from "@firebase/auth";
 import HeaderHUD from "./components/HeaderHUD";
 import RoomSetup from "./components/RoomSetup";
+import PlayerProfileSetupModal from "./components/PlayerProfileSetupModal";
 import Lobby from "./components/Lobby";
 import GameBoard from "./components/GameBoard";
 import TurnDock from "./components/TurnDock";
@@ -20,6 +22,8 @@ import Toaster from "./components/Toaster";
 import { formatRupee } from "./data/constants";
 import { useGameState } from "./hooks/useGameState";
 import { playSound } from "./audio/soundEngine";
+import { getFirebaseAuth } from "./firebase";
+import { getPlayerProfile, registerPlayerProfile } from "./playerProfiles";
 
 export default function App() {
   const [isLookModalOpen, setIsLookModalOpen] = useState(false);
@@ -99,6 +103,89 @@ export default function App() {
     endGame
   } = useGameState();
 
+  const [authState, setAuthState] = useState({
+    isLoading: true,
+    user: null,
+    needsProfile: false,
+    error: ""
+  });
+
+  useEffect(() => {
+    let active = true;
+    let unsubscribe;
+
+    try {
+      unsubscribe = onAuthStateChanged(getFirebaseAuth(), (user) => {
+        if (!active) return;
+        if (!user) {
+          window.location.replace("/game.html");
+          return;
+        }
+
+        setAuthState({ isLoading: true, user, needsProfile: false, error: "" });
+        getPlayerProfile(user.uid).then((savedProfile) => {
+          if (!active) return;
+
+          const name = savedProfile?.name || user.displayName || user.email?.split("@")[0] || "";
+          updateProfile({
+            authUid: user.uid,
+            name,
+            playerId: savedProfile?.playerId || ""
+          });
+          setAuthState({
+            isLoading: false,
+            user,
+            needsProfile: !savedProfile,
+            error: ""
+          });
+        }).catch((error) => {
+          if (!active) return;
+          setAuthState({
+            isLoading: false,
+            user,
+            needsProfile: false,
+            error: `Could not load your player profile: ${error.message}`
+          });
+        });
+      });
+    } catch (error) {
+      setAuthState({
+        isLoading: false,
+        user: null,
+        needsProfile: false,
+        error: error.message
+      });
+    }
+
+    return () => {
+      active = false;
+      unsubscribe?.();
+    };
+  }, [updateProfile]);
+
+  if (authState.isLoading) {
+    return (
+      <div className="bb flex h-full w-full items-center justify-center">
+        <Toaster />
+        <p className="player-profile-status" role="status">Checking your account…</p>
+      </div>
+    );
+  }
+
+  if (authState.error) {
+    return (
+      <div className="bb flex h-full w-full items-center justify-center">
+        <Toaster />
+        <section className="player-profile-status" role="alert">
+          <h1>Unable to load your player profile</h1>
+          <p>{authState.error}</p>
+          <p>Make sure Firestore is enabled and its rules are published from <code>firestore.rules</code>.</p>
+          <a href="/game.html">Return to login</a>
+        </section>
+      </div>
+    );
+  }
+
   const myPlayer = room?.players[mySeat];
   const turnPlayer = room?.players[turnSeat];
   const isMyTurn = turnSeat === mySeat;
@@ -120,6 +207,21 @@ export default function App() {
     <div className="bb flex flex-col items-center justify-center h-full w-full relative">
       <Toaster />
 
+      {authState.needsProfile && authState.user && (
+        <PlayerProfileSetupModal
+          initialName={profile.name}
+          onSubmit={async (name) => {
+            const savedProfile = await registerPlayerProfile(authState.user.uid, name);
+            updateProfile({
+              authUid: authState.user.uid,
+              name: savedProfile.name,
+              playerId: savedProfile.playerId
+            });
+            setAuthState((current) => ({ ...current, needsProfile: false }));
+          }}
+        />
+      )}
+
       {(screen === "setup" || screen === "lobby") && (
         <video
           className="lobby-background-video"
@@ -140,7 +242,6 @@ export default function App() {
           <RoomSetup
             profile={profile}
             onOpenLookCustomizer={() => setIsLookModalOpen(true)}
-            onNameChange={(name) => updateProfile({ name })}
             onCreateRoom={createRoom}
             onJoinRoom={joinRoom}
             onStartOffline={startOfflineGame}
@@ -312,6 +413,7 @@ export default function App() {
       {isLookModalOpen && (
         <AvatarCustomizerModal
           name={profile.name}
+          userId={profile.playerId}
           initialPhoto={profile.photo}
           initialToken={profile.token}
           onSave={(photo, token) => updateProfile({ photo, token })}

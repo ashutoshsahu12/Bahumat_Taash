@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Settings, Maximize2, Minimize2, Volume2, VolumeX, Music, Share } from 'lucide-react';
+import { Settings, Maximize2, Minimize2, Volume2, VolumeX, Music, Share, LogOut } from 'lucide-react';
+import { signOut } from '@firebase/auth';
 import { 
   playSound, 
   isSoundMuted, 
@@ -8,6 +9,7 @@ import {
   setMusicMuted 
 } from '../audio/soundEngine';
 import { showToast } from './Toaster';
+import { getFirebaseAuth } from '../firebase';
 
 export default function SettingsModal() {
   const [open, setOpen] = useState(false);
@@ -85,6 +87,16 @@ export default function SettingsModal() {
     playSound("click");
   };
 
+  const handleLogout = async () => {
+    playSound("click");
+    try {
+      await signOut(getFirebaseAuth());
+      window.location.assign("/game.html");
+    } catch (error) {
+      showToast(`Could not log out: ${error.message}`, "error");
+    }
+  };
+
   return (
     <div className="setwrap" ref={menuRef}>
       <button
@@ -136,6 +148,11 @@ export default function SettingsModal() {
             <Music className="lu" />
             <span>Music</span>
             <i className={`sw ${musicOn ? "on" : ""}`} />
+          </button>
+
+          <button type="button" role="menuitem" className="setrow logout" onClick={handleLogout}>
+            <LogOut className="lu" />
+            <span>Log out</span>
           </button>
         </div>
       )}

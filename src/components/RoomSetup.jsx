@@ -23,7 +23,6 @@ import { playSound } from "../audio/soundEngine";
 export default function RoomSetup({
   profile,
   onOpenLookCustomizer,
-  onNameChange,
   onCreateRoom,
   onJoinRoom,
   onStartOffline,
@@ -141,7 +140,7 @@ export default function RoomSetup({
             <button
               type="button"
               className="lobby-avatar-button"
-              aria-label="Change your photo and playing piece"
+              aria-label="Open your profile"
               onClick={() => {
                 playSound("click");
                 onOpenLookCustomizer();
@@ -156,14 +155,13 @@ export default function RoomSetup({
               <span className="lobby-edit-mark" aria-hidden="true">✦</span>
             </button>
             <label className="lobby-name-field">
-              <span>PLAYER</span>
+              <span>IN-GAME NAME</span>
               <input
                 type="text"
                 aria-label="Your player name"
-                placeholder="Your name"
+                readOnly
                 value={profile.name}
                 maxLength={GAME_CONSTANTS.NAME_MAX}
-                onChange={(event) => onNameChange(event.target.value.slice(0, GAME_CONSTANTS.NAME_MAX))}
               />
             </label>
             <span className="lobby-online-label">
@@ -301,7 +299,7 @@ export default function RoomSetup({
             <Crown size={18} aria-hidden="true" />
             {isCreating ? "Creating private room…" : "Create Private Room"}
           </button>
-          {!isNameValid && <p className="lobby-inline-note" role="status">Enter your name to create a room.</p>}
+          {!isNameValid && <p className="lobby-inline-note" role="status">Your in-game name is required to create a room.</p>}
         </section>
 
         <section className="lobby-panel your-lobby-panel" aria-labelledby="your-lobby-heading">
@@ -333,7 +331,7 @@ export default function RoomSetup({
                   <>
                     <span className="lobby-preview-avatar">{initialLetter}</span>
                     <span className="lobby-preview-player">
-                      <strong>{profile.name.trim() || "Your name"}</strong>
+                      <strong>{profile.name.trim() || "In-game name"}</strong>
                       <small>You · {profile.token || "Pawn"}</small>
                     </span>
                     <span className="lobby-ready-tag"><Check size={12} /> You</span>

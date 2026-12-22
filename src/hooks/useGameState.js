@@ -357,7 +357,7 @@ export function useGameState(initialProfile) {
   }, [room?.started, screen, initPositions]);
 
   // Sync profile to localStorage
-  const updateProfile = (updates) => {
+  const updateProfile = useCallback((updates) => {
     setProfile((prev) => {
       const next = { ...prev, ...updates };
       try {
@@ -365,7 +365,7 @@ export function useGameState(initialProfile) {
       } catch (e) {}
       return next;
     });
-  };
+  }, []);
 
   const addLog = useCallback((text, options = {}) => {
     const timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
@@ -407,7 +407,7 @@ export function useGameState(initialProfile) {
     const code = Math.random().toString(36).slice(2, 8).padEnd(6, "0").toUpperCase();
     const stateToUse = chosenState || selectedState;
     const humanPlayer = {
-      id: "p-0",
+      id: profile.playerId,
       seat: 0,
       name: profile.name.trim() || "Player 1",
       color: PLAYER_COLORS[0],
@@ -434,6 +434,7 @@ export function useGameState(initialProfile) {
         minutes: matchLength,
         missLimit,
         state: stateToUse,
+        playerId: humanPlayer.id,
         name: humanPlayer.name,
         playerToken: humanPlayer.token,
         photo: humanPlayer.photo
@@ -490,6 +491,7 @@ export function useGameState(initialProfile) {
       const response = await roomConnectionRef.current.request({
         t: "join",
         code,
+        playerId: profile.playerId,
         name: profile.name.trim() || "Guest",
         token: profile.token || "crown",
         photo: profile.photo || null
@@ -521,7 +523,7 @@ export function useGameState(initialProfile) {
     const stateToUse = chosenState || selectedState || "maharashtra";
     const activeBotCount = Math.max(1, Math.min(3, Math.floor(Number(botCount) || 1)));
     const host = {
-      id: "p-0",
+      id: profile.playerId,
       seat: 0,
       name: profile.name.trim() || "Player 1",
       color: PLAYER_COLORS[0],

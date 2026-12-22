@@ -13,6 +13,7 @@
   "dependencies": {
     "@firebase/app": "^0.13.2",
     "@firebase/auth": "~1.10.8",
+    "@firebase/firestore": "^4.21.0",
     "clsx": "^2.1.1",
     "cors": "^2.8.5",
     "express": "^4.21.2",
