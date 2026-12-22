@@ -1027,7 +1027,7 @@ body,
   width: 100%;
   height: 100%;
   object-fit: cover;
-  filter: brightness(.28) saturate(.85);
+  filter: brightness(.1);
   pointer-events: none;
 }
 
@@ -1255,6 +1255,121 @@ body,
   background: rgba(255, 255, 255, .035);
 }
 .bb .lobby-settings .setmenu { z-index: 20; }
+
+.bb .pop {
+  background: rgba(5, 4, 3, .82);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.bb .pop-card {
+  border: 1px solid rgba(212, 178, 113, .38);
+  background:
+    radial-gradient(ellipse at 50% 0, rgba(183, 143, 74, .12), transparent 55%),
+    linear-gradient(180deg, #171511 0%, #0d0c0b 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 232, 168, .08),
+    0 8px 0 #080706,
+    0 22px 48px rgba(0, 0, 0, .72);
+  color: #eee5d3;
+}
+
+.bb .pop-card .rib {
+  border: 1px solid rgba(255, 231, 166, .5);
+  border-radius: 999px;
+  background: linear-gradient(180deg, #f1d58c, #b88a3a);
+  clip-path: none;
+  color: #241a0d;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, .38);
+}
+
+.bb .pop-card .plate,
+.bb .pop-card .facts,
+.bb .pop-card .ticket,
+.bb .pop-card .panel,
+.bb .pop-card .bigcard {
+  border: 1px solid rgba(212, 178, 113, .18);
+  background: rgba(255, 255, 255, .035);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .04);
+}
+
+.bb .pop-card .news {
+  padding: 4px 2px 2px;
+  color: #c7bda8;
+}
+
+.bb .pop-card .news section {
+  padding: 10px;
+  border: 1px solid rgba(212, 178, 113, .14);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, .025);
+}
+
+.bb .pop-card .news section + section {
+  margin-top: 8px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(212, 178, 113, .14);
+}
+
+.bb .pop-card .news h4 {
+  color: #dfc58b;
+  font-family: var(--bb-display), Georgia, serif;
+}
+
+.bb .pop-card .gbtn.gold,
+.bb .pop-card .gbtn.green {
+  border: 1px solid rgba(255, 231, 166, .42);
+  background: linear-gradient(180deg, #f1d58c, #b88a3a);
+  color: #241a0d;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .55),
+    0 4px 0 #72501f,
+    0 8px 16px rgba(0, 0, 0, .38);
+  text-shadow: 0 1px 0 rgba(255, 255, 255, .28);
+}
+
+.bb .setmenu {
+  border: 1px solid rgba(212, 178, 113, .32);
+  background:
+    radial-gradient(ellipse at 50% 0, rgba(183, 143, 74, .10), transparent 70%),
+    linear-gradient(180deg, #1b1915, #0f0e0c);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 232, 168, .08),
+    0 8px 24px rgba(0, 0, 0, .62);
+  color: #eee5d3;
+}
+
+.bb .setrow {
+  color: #d8cfbc;
+  border-radius: 9px;
+  transition: color 140ms ease, background 140ms ease;
+}
+
+.bb .setrow:hover,
+.bb .setrow:active,
+.bb .setrow:focus-visible {
+  color: #f1dfb2;
+  background: rgba(212, 178, 113, .11);
+}
+
+.bb .setrow .lu {
+  color: #cdb579;
+}
+
+.bb .sethint {
+  border: 1px solid rgba(212, 178, 113, .16);
+  background: rgba(255, 255, 255, .035);
+  color: #b9b0a0;
+}
+
+.bb .sw {
+  background: rgba(255, 255, 255, .12);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, .45);
+}
+
+.bb .sw.on {
+  background: linear-gradient(180deg, #d9c17f, #a9813d);
+}
 
 .bb .lobby-intro {
   padding: clamp(4px, 1vw, 12px) 0 0;
