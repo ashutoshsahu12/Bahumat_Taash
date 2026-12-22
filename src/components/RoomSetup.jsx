@@ -2,11 +2,10 @@ import React, { useEffect, useState } from "react";
 import {
   Bot,
   Check,
-  Clock3,
   Crown,
   Download,
-  Lightbulb,
   MapPin,
+  Sparkles,
   Users,
   Wifi
 } from "lucide-react";
@@ -20,7 +19,6 @@ import {
   formatMisses
 } from "../data/constants";
 import { STATE_REGIONS } from "../data/stateBoardData";
-import { TIPS_DATA } from "../data/tipsData";
 import { playSound } from "../audio/soundEngine";
 
 export default function RoomSetup({
@@ -44,18 +42,10 @@ export default function RoomSetup({
   const [matchLength, setMatchLength] = useState(45);
   const [missLimit, setMissLimit] = useState(GAME_CONSTANTS.DEFAULT_MISS_LIMIT);
   const [roomCode, setRoomCode] = useState("");
-  const [tipIndex, setTipIndex] = useState(0);
   const [isCreating, setIsCreating] = useState(false);
   const [isJoining, setIsJoining] = useState(false);
   const [isPWAInstallable, setIsPWAInstallable] = useState(false);
   const [deferredPrompt, setDeferredPrompt] = useState(null);
-
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setTipIndex((prev) => (prev + 1) % TIPS_DATA.length);
-    }, 4500);
-    return () => clearInterval(interval);
-  }, []);
 
   useEffect(() => {
     const handleBeforeInstall = (event) => {
@@ -123,6 +113,21 @@ export default function RoomSetup({
         </a>
 
         <div className="lobby-header-right">
+          <div className="lobby-header-utilities">
+            <button type="button" className="lobby-header-action" aria-label="What's new" onClick={() => {
+              playSound("click");
+              onOpenWhatsNew();
+            }}>
+              <Sparkles size={14} aria-hidden="true" />
+              <span>What’s new</span>
+            </button>
+            {isPWAInstallable && (
+              <button type="button" className="lobby-header-action" aria-label="Install app" onClick={handleInstallClick}>
+                <Download size={14} aria-hidden="true" />
+                <span>Install app</span>
+              </button>
+            )}
+          </div>
           <div className="lobby-connection" role="status" aria-live="polite">
             <span className={`lobby-status-dot ${connectionIsLive ? "is-live" : ""}`} />
             <Wifi size={15} aria-hidden="true" />
@@ -409,21 +414,6 @@ export default function RoomSetup({
         <p className="lobby-sr-status" role="status">Connecting to the room service…</p>
       )}
 
-      <footer className="lobby-footer">
-        <p className="lobby-tip"><Lightbulb size={15} aria-hidden="true" />{TIPS_DATA[tipIndex]}</p>
-        <div className="lobby-footer-links">
-          {isPWAInstallable && (
-            <button type="button" onClick={handleInstallClick}>
-              <Download size={13} aria-hidden="true" /> Install app
-            </button>
-          )}
-          <button type="button" onClick={() => {
-            playSound("click");
-            onOpenWhatsNew();
-          }}>What’s new</button>
-          <span><Clock3 size={12} aria-hidden="true" /> Take your place at the table</span>
-        </div>
-      </footer>
     </div>
   );
 }

@@ -1023,7 +1023,7 @@ body,
 .bb .lobby-shell {
   display: flex;
   flex-direction: column;
-  gap: clamp(16px, 2.1vw, 26px);
+  gap: 8px;
 }
 
 .bb .lobby-shell::before,
@@ -1112,7 +1112,24 @@ body,
   align-items: center;
 }
 
-.bb .lobby-header-right { gap: clamp(12px, 2vw, 26px); }
+.bb .lobby-header-right { gap: clamp(8px, 1.2vw, 18px); }
+.bb .lobby-header-utilities { display: flex; align-items: center; gap: 6px; }
+.bb .lobby-header-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 8px;
+  border: 1px solid rgba(212, 178, 113, .2);
+  border-radius: 7px;
+  color: #cdb579;
+  background: rgba(255, 255, 255, .025);
+  font: inherit;
+  font-size: 10px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.bb .lobby-header-action:hover { border-color: rgba(212, 178, 113, .5); color: #f0dfb8; background: rgba(194, 154, 77, .08); }
+.bb .lobby-header-action svg { flex: none; }
 .bb .lobby-profile { gap: 10px; }
 
 .bb .lobby-connection {
@@ -1209,7 +1226,7 @@ body,
 .bb .lobby-settings .setmenu { z-index: 20; }
 
 .bb .lobby-intro {
-  padding: clamp(4px, 1vw, 12px) 0 0;
+  padding: 0;
   text-align: center;
 }
 
@@ -1715,19 +1732,6 @@ body,
 .bb .lobby-offline-action small { color: #999285; font-size: 9px; }
 .bb .lobby-offline-arrow { color: #cdb579; font-size: 20px; }
 
-.bb .lobby-footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px 20px;
-  color: #827d72;
-}
-.bb .lobby-tip { display: flex; align-items: center; gap: 7px; min-width: 0; font-size: 10px; font-weight: 500; }
-.bb .lobby-tip svg { flex: none; color: #b8995e; }
-.bb .lobby-footer-links { display: flex; align-items: center; gap: 14px; flex: none; font-size: 9px; }
-.bb .lobby-footer-links > button { display: inline-flex; align-items: center; gap: 4px; padding: 0; border: 0; color: #c2a568; background: transparent; font: inherit; cursor: pointer; }
-.bb .lobby-footer-links > span { display: inline-flex; align-items: center; gap: 4px; }
-
 .bb .lobby-rejoin-banner,
 .bb .lobby-error {
   display: flex;
@@ -1797,10 +1801,8 @@ body,
   .bb .lobby-brand-caption { display: none; }
   .bb .lobby-brand-divider { display: none; }
   .bb .lobby-settings { align-self: center; }
-  .bb .lobby-intro { padding-top: 4px; }
+  .bb .lobby-intro { padding-top: 0; }
   .bb .lobby-panel { padding: 17px; }
-  .bb .lobby-footer { align-items: flex-start; flex-direction: column; }
-  .bb .lobby-footer-links { flex-wrap: wrap; }
   .bb .lobby-preview-slots { grid-template-columns: minmax(0, 1fr); }
 }
 
@@ -1812,6 +1814,8 @@ body,
   .bb .lobby-brand .logo .crown { width: 28px; height: 24px; }
   .bb .lobby-header-right { gap: 7px; }
   .bb .lobby-connection { width: 100%; justify-content: flex-end; font-size: 10px; }
+  .bb .lobby-header-action { width: 31px; height: 31px; justify-content: center; padding: 0; }
+  .bb .lobby-header-action span { display: none; }
   .bb .lobby-profile { gap: 7px; }
   .bb .lobby-online-label { display: none; }
   .bb .lobby-name-field input { width: 82px; font-size: 11px; }
