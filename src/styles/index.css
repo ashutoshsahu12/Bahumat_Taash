@@ -1207,7 +1207,6 @@ body,
   gap: 1px;
 }
 
-.bb .lobby-name-field > span,
 .bb .lobby-online-label {
   color: #9c9587;
   font-size: 9px;
@@ -1215,21 +1214,17 @@ body,
   letter-spacing: .12em;
 }
 
-.bb .lobby-name-field input {
-  width: 112px;
-  padding: 0;
-  border: 0;
-  border-bottom: 1px solid rgba(212, 178, 113, .22);
-  border-radius: 0;
+.bb .lobby-in-game-name {
+  display: block;
+  width: clamp(108px, 13vw, 156px);
+  overflow: hidden;
   color: #eee5d3;
-  background: transparent;
-  font-size: 13px;
-  font-weight: 700;
-  outline: 0;
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.15;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
-
-.bb .lobby-name-field input:focus-visible { border-color: #d3b46e; }
-.bb .lobby-name-field input::placeholder { color: #6f6a61; }
 
 .bb .lobby-online-label { gap: 6px; white-space: nowrap; }
 .bb .lobby-settings .setwrap > button {

@@ -153,15 +153,9 @@ export default function RoomSetup({
                 {profile.photo ? <img src={profile.photo} alt="" draggable={false} /> : initialLetter}
               </span>
             </button>
-            <label className="lobby-name-field">
-              <input
-                type="text"
-                aria-label="Your player name"
-                readOnly
-                value={profile.name}
-                maxLength={GAME_CONSTANTS.NAME_MAX}
-              />
-            </label>
+            <div className="lobby-name-field" aria-label="In-game name">
+              <strong className="lobby-in-game-name">{profile.name}</strong>
+            </div>
             <span className="lobby-online-label">
               <span className="lobby-status-dot is-live" />
               Ready
