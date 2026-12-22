@@ -1020,6 +1020,28 @@ body,
   margin: 0 auto;
 }
 
+.bb .lobby-background-video {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: brightness(.28) saturate(.85);
+  pointer-events: none;
+}
+
+.bb .lobby-shell,
+.bb .lobby-room-shell,
+.bb .lobby-rejoin-banner,
+.bb .lobby-header {
+  z-index: 1;
+}
+
+.bb .lobby-background-video + .screen {
+  isolation: isolate;
+}
+
 .bb .lobby-shell {
   display: flex;
   flex-direction: column;
@@ -1064,6 +1086,15 @@ body,
   gap: 13px;
   color: inherit;
   text-decoration: none;
+}
+
+.bb .lobby-main-logo {
+  display: block;
+  width: clamp(52px, 5.2vw, 68px);
+  height: clamp(52px, 5.2vw, 68px);
+  object-fit: contain;
+  flex: none;
+  filter: drop-shadow(0 5px 10px rgba(0, 0, 0, .45)) sepia(.12) saturate(.9);
 }
 
 .bb .lobby-brand .logo {
@@ -1810,6 +1841,7 @@ body,
   .bb .screen.form.lobby-screen,
   .bb .screen.form.waiting-screen { padding-inline: 10px; }
   .bb .lobby-header { gap: 8px; }
+  .bb .lobby-main-logo { width: 44px; height: 44px; }
   .bb .lobby-brand .logo { grid-template-columns: 28px auto; column-gap: 6px; font-size: 12px; }
   .bb .lobby-brand .logo .crown { width: 28px; height: 24px; }
   .bb .lobby-header-right { gap: 7px; }

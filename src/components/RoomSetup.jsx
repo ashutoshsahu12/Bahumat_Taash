@@ -9,7 +9,6 @@ import {
   Users,
   Wifi
 } from "lucide-react";
-import { Logo } from "./Icons";
 import SettingsModal from "./SettingsModal";
 import {
   GAME_CONSTANTS,
@@ -107,7 +106,12 @@ export default function RoomSetup({
     <div className="lobby-shell">
       <header className="lobby-header">
         <a className="lobby-brand" href="/" aria-label="Bahumat Taash home">
-          <Logo className="lobby-logo" />
+          <img
+            className="lobby-main-logo"
+            src="/images/bahumat-taash-gold-board-emblem.png"
+            alt="Bahumat Taash"
+            draggable={false}
+          />
           <span className="lobby-brand-divider" aria-hidden="true" />
           <span className="lobby-brand-caption">A game of fortunes</span>
         </a>

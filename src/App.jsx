@@ -120,6 +120,20 @@ export default function App() {
     <div className="bb flex flex-col items-center justify-center h-full w-full relative">
       <Toaster />
 
+      {(screen === "setup" || screen === "lobby") && (
+        <video
+          className="lobby-background-video"
+          autoPlay
+          loop
+          muted
+          playsInline
+          aria-hidden="true"
+          tabIndex="-1"
+        >
+          <source src="/videos/monopoly-background.mp4" type="video/mp4" />
+        </video>
+      )}
+
       {/* 1. SETUP / LANDING SCREEN */}
       {screen === "setup" && (
         <main className="screen form lobby-screen">
