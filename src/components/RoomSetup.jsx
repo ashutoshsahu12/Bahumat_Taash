@@ -152,10 +152,8 @@ export default function RoomSetup({
               >
                 {profile.photo ? <img src={profile.photo} alt="" draggable={false} /> : initialLetter}
               </span>
-              <span className="lobby-edit-mark" aria-hidden="true">✦</span>
             </button>
             <label className="lobby-name-field">
-              <span>IN-GAME NAME</span>
               <input
                 type="text"
                 aria-label="Your player name"

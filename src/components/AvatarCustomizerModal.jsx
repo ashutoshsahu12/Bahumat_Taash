@@ -1,7 +1,9 @@
 import React, { useState } from "react";
+import { Copy } from "lucide-react";
 import PieceToken from "./PieceToken";
 import { TOKEN_KINDS, TOKEN_NAMES } from "../data/constants";
 import { playSound } from "../audio/soundEngine";
+import { showToast } from "./Toaster";
 
 export default function AvatarCustomizerModal({
   name = "",
@@ -19,6 +21,15 @@ export default function AvatarCustomizerModal({
     onClose();
   };
 
+  const handleCopyUserId = async () => {
+    try {
+      await navigator.clipboard.writeText(userId);
+      showToast("User ID copied to clipboard.", "good");
+    } catch (error) {
+      showToast("Could not copy the user ID. Please copy it manually.", "error");
+    }
+  };
+
   const initialLetter = (name.trim()[0] || "?").toUpperCase();
 
   return (
@@ -31,10 +42,21 @@ export default function AvatarCustomizerModal({
             {initialPhoto ? <img src={initialPhoto} alt="" draggable={false} /> : initialLetter}
           </span>
           <div className="profile-identity-details">
-            <span className="profile-meta-label">IN-GAME NAME</span>
             <strong className="profile-game-name">{name.trim() || "Player"}</strong>
-            <span className="profile-meta-label">UID (USER ID)</span>
-            <code className="profile-user-id">{userId || "—"}</code>
+            <div className="profile-id-row">
+              <span className="profile-meta-label">UID:</span>
+              <code className="profile-user-id">{userId || "—"}</code>
+              <button
+                type="button"
+                className="profile-copy-id"
+                aria-label="Copy user ID"
+                title="Copy user ID"
+                disabled={!userId}
+                onClick={handleCopyUserId}
+              >
+                <Copy size={15} aria-hidden="true" />
+              </button>
+            </div>
           </div>
         </div>
 
@@ -62,7 +84,7 @@ export default function AvatarCustomizerModal({
           })}
         </div>
 
-        <p className="small center">Your in-game name and user ID can’t be changed. Colours are dealt when the match starts.</p>
+        <p className="small center">Your UID is permanent. Colours are dealt when the match starts.</p>
 
         <div className="btns profile-actions">
           <button
