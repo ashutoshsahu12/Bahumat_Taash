@@ -1023,7 +1023,7 @@ body,
 .bb .lobby-shell {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: clamp(16px, 2.1vw, 26px);
 }
 
 .bb .lobby-shell::before,
@@ -1226,7 +1226,7 @@ body,
 .bb .lobby-settings .setmenu { z-index: 20; }
 
 .bb .lobby-intro {
-  padding: 0;
+  padding: clamp(4px, 1vw, 12px) 0 0;
   text-align: center;
 }
 
@@ -1801,7 +1801,7 @@ body,
   .bb .lobby-brand-caption { display: none; }
   .bb .lobby-brand-divider { display: none; }
   .bb .lobby-settings { align-self: center; }
-  .bb .lobby-intro { padding-top: 0; }
+  .bb .lobby-intro { padding-top: 4px; }
   .bb .lobby-panel { padding: 17px; }
   .bb .lobby-preview-slots { grid-template-columns: minmax(0, 1fr); }
 }
