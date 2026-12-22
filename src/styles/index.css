@@ -1001,7 +1001,7 @@ body,
   justify-content: flex-start;
   overflow-x: hidden;
   overflow-y: auto;
-  padding: clamp(12px, 2.4vw, 30px) clamp(14px, 4vw, 56px) max(20px, env(safe-area-inset-bottom, 0px));
+  padding: max(clamp(4px, .4vw, 8px), env(safe-area-inset-top, 0px)) clamp(14px, 4vw, 56px) max(20px, env(safe-area-inset-bottom, 0px));
   border: 0;
   border-radius: 0;
   background: none;
@@ -1053,8 +1053,8 @@ body,
   align-items: center;
   justify-content: space-between;
   gap: 20px;
-  min-height: 64px;
-  padding: 8px 0 14px;
+  min-height: 56px;
+  padding: 4px 0 8px;
   border-bottom: 1px solid rgba(212, 178, 113, .16);
 }
 
