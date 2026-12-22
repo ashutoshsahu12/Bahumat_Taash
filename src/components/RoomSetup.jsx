@@ -1,13 +1,23 @@
-import React, { useState, useEffect } from "react";
-import { Camera, Lightbulb, Download, MapPin } from "lucide-react";
+import React, { useEffect, useState } from "react";
+import {
+  Bot,
+  Check,
+  Clock3,
+  Crown,
+  Download,
+  Lightbulb,
+  MapPin,
+  Users,
+  Wifi
+} from "lucide-react";
 import { Logo } from "./Icons";
-import PieceToken from "./PieceToken";
-import { 
-  GAME_CONSTANTS, 
-  MATCH_LENGTH_OPTIONS, 
-  MISS_LIMIT_OPTIONS, 
-  formatLength, 
-  formatMisses 
+import SettingsModal from "./SettingsModal";
+import {
+  GAME_CONSTANTS,
+  MATCH_LENGTH_OPTIONS,
+  MISS_LIMIT_OPTIONS,
+  formatLength,
+  formatMisses
 } from "../data/constants";
 import { STATE_REGIONS } from "../data/stateBoardData";
 import { TIPS_DATA } from "../data/tipsData";
@@ -28,7 +38,6 @@ export default function RoomSetup({
   lastRoom = null,
   onRejoinLastRoom = null
 }) {
-  const [tab, setTab] = useState("create"); // 'create' | 'join'
   const [selectedState, setSelectedState] = useState("maharashtra");
   const [aiBotCount, setAiBotCount] = useState(1);
   const [seats, setSeats] = useState(4);
@@ -42,7 +51,6 @@ export default function RoomSetup({
   const [deferredPrompt, setDeferredPrompt] = useState(null);
 
   useEffect(() => {
-    // Rotating tips
     const interval = setInterval(() => {
       setTipIndex((prev) => (prev + 1) % TIPS_DATA.length);
     }, 4500);
@@ -50,23 +58,29 @@ export default function RoomSetup({
   }, []);
 
   useEffect(() => {
-    const handleBeforeInstall = (e) => {
-      e.preventDefault();
-      setDeferredPrompt(e);
+    const handleBeforeInstall = (event) => {
+      event.preventDefault();
+      setDeferredPrompt(event);
       setIsPWAInstallable(true);
     };
     window.addEventListener("beforeinstallprompt", handleBeforeInstall);
     return () => window.removeEventListener("beforeinstallprompt", handleBeforeInstall);
   }, []);
 
-  const handleInstallClick = () => {
-    if (deferredPrompt) {
-      deferredPrompt.prompt();
-    }
+  const handleInstallClick = async () => {
+    if (!deferredPrompt) return;
+    await deferredPrompt.prompt();
+    setDeferredPrompt(null);
+    setIsPWAInstallable(false);
   };
 
   const isNameValid = profile.name.trim().length > 0;
   const isJoinValid = isNameValid && /^[A-Z0-9]{6}$/.test(roomCode.trim().toUpperCase());
+  const connectionLabel = connectionStatus === "connected"
+    ? "Connected"
+    : connectionStatus === "connecting"
+      ? "Connecting"
+      : "Ready to connect";
 
   const handleCreate = async () => {
     if (!isNameValid || isCreating) return;
@@ -91,14 +105,71 @@ export default function RoomSetup({
     }
   };
 
+  const handleOffline = () => {
+    playSound("click");
+    onStartOffline({ selectedState, matchLength, missLimit, botCount: aiBotCount });
+  };
+
   const initialLetter = (profile.name.trim()[0] || "?").toUpperCase();
+  const connectionIsLive = connectionStatus === "connected";
 
   return (
-    <>
-      <Logo />
+    <div className="lobby-shell">
+      <header className="lobby-header">
+        <a className="lobby-brand" href="/" aria-label="Bahumat Taash home">
+          <Logo className="lobby-logo" />
+          <span className="lobby-brand-divider" aria-hidden="true" />
+          <span className="lobby-brand-caption">A game of fortunes</span>
+        </a>
+
+        <div className="lobby-header-right">
+          <div className="lobby-connection" role="status" aria-live="polite">
+            <span className={`lobby-status-dot ${connectionIsLive ? "is-live" : ""}`} />
+            <Wifi size={15} aria-hidden="true" />
+            <span>{connectionLabel}</span>
+          </div>
+          <div className="lobby-profile">
+            <button
+              type="button"
+              className="lobby-avatar-button"
+              aria-label="Change your photo and playing piece"
+              onClick={() => {
+                playSound("click");
+                onOpenLookCustomizer();
+              }}
+            >
+              <span
+                className={`av ${profile.photo ? "ph" : ""}`}
+                style={{ "--c": "#C9A45C", "--ci": "#211a10" }}
+              >
+                {profile.photo ? <img src={profile.photo} alt="" draggable={false} /> : initialLetter}
+              </span>
+              <span className="lobby-edit-mark" aria-hidden="true">✦</span>
+            </button>
+            <label className="lobby-name-field">
+              <span>PLAYER</span>
+              <input
+                type="text"
+                aria-label="Your player name"
+                placeholder="Your name"
+                value={profile.name}
+                maxLength={GAME_CONSTANTS.NAME_MAX}
+                onChange={(event) => onNameChange(event.target.value.slice(0, GAME_CONSTANTS.NAME_MAX))}
+              />
+            </label>
+            <span className="lobby-online-label">
+              <span className="lobby-status-dot is-live" />
+              Ready
+            </span>
+          </div>
+          <div className="lobby-settings" aria-label="Game settings">
+            <SettingsModal />
+          </div>
+        </div>
+      </header>
 
       {lastRoom && (
-        <div className="banner info">
+        <div className="lobby-rejoin-banner">
           <span>
             {lastRoom.started
               ? `Your match in ${lastRoom.host}'s room is still on. Room ${lastRoom.code}.`
@@ -106,292 +177,253 @@ export default function RoomSetup({
           </span>
           <button
             type="button"
-            className="gbtn sm gold"
+            className="lobby-text-button"
             onClick={() => onRejoinLastRoom && onRejoinLastRoom(lastRoom.code)}
           >
-            {lastRoom.started ? "Rejoin" : "Back to it"}
+            {lastRoom.started ? "Rejoin match" : "Return to room"}
           </button>
         </div>
       )}
 
-      {/* Name and Look row */}
-      <div className="namerow">
-        <button
-          type="button"
-          className="lookbtn"
-          aria-label="Change your photo and piece"
-          onClick={() => {
-            playSound("click");
-            onOpenLookCustomizer();
-          }}
-        >
-          <span
-            className={`av ${profile.photo ? "ph" : ""}`}
-            style={{ "--c": "#FFC83D", "--ci": "#2A1B4D" }}
-          >
-            {profile.photo ? (
-              <img src={profile.photo} alt="" draggable={false} />
-            ) : (
-              initialLetter
-            )}
-          </span>
-          <span className="lookpiece">
-            <PieceToken color="#FFC83D" kind={profile.token || "pawn"} />
-          </span>
-          <Camera className="lucide lucide-camera lu lookcam" />
-        </button>
+      <section className="lobby-intro" aria-labelledby="lobby-title">
+        <div className="lobby-kicker"><span /> THE TABLE IS YOURS <span /></div>
+        <h1 id="lobby-title">OWN EVERY CITY</h1>
+        <p>Build your fortune, outplay the table, and write your name into the city lights.</p>
+      </section>
 
-        <label className="field">
-          Your name
-          <input
-            type="text"
-            placeholder="Type your name"
-            value={profile.name}
-            maxLength={GAME_CONSTANTS.NAME_MAX}
-            onChange={(e) => onNameChange(e.target.value.slice(0, GAME_CONSTANTS.NAME_MAX))}
-          />
-        </label>
-      </div>
-
-      {/* Segmented Tab Switcher */}
-      <div className="seg two">
-        <button
-          type="button"
-          className={`gbtn gold ${tab === "create" ? "" : "off"}`}
-          onClick={() => {
-            playSound("click");
-            setTab("create");
-          }}
-        >
-          Create room
-        </button>
-        <button
-          type="button"
-          className={`gbtn gold ${tab === "join" ? "" : "off"}`}
-          onClick={() => {
-            playSound("click");
-            setTab("join");
-          }}
-        >
-          Join room
-        </button>
-      </div>
-
-      {/* Create / Join Swap Panel */}
-      <div className="swap">
-        {/* Create Panel */}
-        <section className={`panel ${tab !== "create" ? "hid" : ""}`} aria-hidden={tab !== "create"}>
-          {/* Dynamic Region / State Dropdown */}
-          <div className="row flex items-center justify-between">
-            <span className="flex items-center gap-1.5 font-bold text-amber-300">
-              <MapPin className="w-3.5 h-3.5 text-amber-400" />
-              Select Region/State
-            </span>
+      <div className="lobby-panels">
+        <section className="lobby-panel settings-panel" aria-labelledby="settings-heading">
+          <div className="lobby-panel-heading">
+            <div>
+              <span className="lobby-eyebrow">SET THE STAGE</span>
+              <h2 id="settings-heading">Room Settings</h2>
+            </div>
+            <span className="lobby-heading-icon"><MapPin size={19} aria-hidden="true" /></span>
           </div>
-          <div className="flex flex-col gap-1 w-full bg-[#1b0f3b] p-2.5 rounded-xl border border-amber-400/30">
+
+          <label className="lobby-control-label" htmlFor="region-select">Region / state</label>
+          <div className="lobby-select-wrap">
+            <MapPin size={16} aria-hidden="true" />
             <select
-              className="w-full bg-[#2a175c] text-white font-semibold text-xs py-2 px-2.5 rounded-lg border border-white/20 focus:outline-none focus:border-amber-400 cursor-pointer"
+              id="region-select"
               value={selectedState}
-              onChange={(e) => {
+              onChange={(event) => {
                 playSound("click");
-                setSelectedState(e.target.value);
+                setSelectedState(event.target.value);
               }}
             >
-              {Object.values(STATE_REGIONS).map((reg) => (
-                <option key={reg.id} value={reg.id} className="bg-[#1b0f3b] text-white py-1">
-                  {reg.name}
-                </option>
+              {Object.values(STATE_REGIONS).map((region) => (
+                <option key={region.id} value={region.id}>{region.name}</option>
               ))}
             </select>
-            <p className="text-[11px] text-purple-300/80 px-1 italic">
-              {STATE_REGIONS[selectedState]?.description}
-            </p>
           </div>
+          <p className="lobby-control-hint">{STATE_REGIONS[selectedState]?.description}</p>
 
-          <div className="row mt-1">
-            <span>Seats</span>
-            <span className="stepper">
+          <div className="lobby-control-row">
+            <div>
+              <span className="lobby-control-label">Player seats</span>
+              <span className="lobby-control-hint">Choose who joins the table</span>
+            </div>
+            <div className="lobby-stepper" aria-label={`${seats} player seats`}>
               <button
                 type="button"
-                className="gbtn sm"
+                aria-label="Remove one player seat"
                 disabled={seats <= GAME_CONSTANTS.MIN_SEATS}
                 onClick={() => {
                   playSound("click");
-                  setSeats((s) => Math.max(GAME_CONSTANTS.MIN_SEATS, s - 1));
+                  setSeats((count) => Math.max(GAME_CONSTANTS.MIN_SEATS, count - 1));
                 }}
-              >
-                −
-              </button>
-              <b>{seats}</b>
+              >−</button>
+              <span aria-live="polite">{seats}</span>
               <button
                 type="button"
-                className="gbtn sm"
+                aria-label="Add one player seat"
                 disabled={seats >= GAME_CONSTANTS.MAX_SEATS}
                 onClick={() => {
                   playSound("click");
-                  setSeats((s) => Math.min(GAME_CONSTANTS.MAX_SEATS, s + 1));
+                  setSeats((count) => Math.min(GAME_CONSTANTS.MAX_SEATS, count + 1));
                 }}
-              >
-                +
-              </button>
-            </span>
+              >+</button>
+            </div>
           </div>
 
-          <div className="row">
-            <span>Match length</span>
-          </div>
-          <div className="seg" style={{ gridTemplateColumns: `repeat(${MATCH_LENGTH_OPTIONS.length}, 1fr)` }}>
-            {MATCH_LENGTH_OPTIONS.map((opt) => (
-              <button
-                key={opt}
-                type="button"
-                className={`gbtn gold sm ${matchLength === opt ? "" : "off"}`}
-                onClick={() => {
-                  playSound("click");
-                  setMatchLength(opt);
-                }}
-              >
-                {formatLength(opt)}
-              </button>
-            ))}
-          </div>
+          <fieldset className="lobby-choice-group">
+            <legend>Match length</legend>
+            <div className="lobby-choice-row">
+              {MATCH_LENGTH_OPTIONS.map((option) => (
+                <button
+                  key={option}
+                  type="button"
+                  aria-pressed={matchLength === option}
+                  className={matchLength === option ? "is-selected" : ""}
+                  onClick={() => {
+                    playSound("click");
+                    setMatchLength(option);
+                  }}
+                >{formatLength(option)}</button>
+              ))}
+            </div>
+          </fieldset>
 
-          <div className="row">
-            <span>Out after missing</span>
-          </div>
-          <div className="seg" style={{ gridTemplateColumns: `repeat(${MISS_LIMIT_OPTIONS.length}, 1fr)` }}>
-            {MISS_LIMIT_OPTIONS.map((opt) => (
-              <button
-                key={opt}
-                type="button"
-                className={`gbtn gold sm ${missLimit === opt ? "" : "off"}`}
-                onClick={() => {
-                  playSound("click");
-                  setMissLimit(opt);
-                }}
-              >
-                {formatMisses(opt)}
-              </button>
-            ))}
-          </div>
+          <fieldset className="lobby-choice-group">
+            <legend>Missed turns before elimination</legend>
+            <div className="lobby-choice-row lobby-choice-row-3">
+              {MISS_LIMIT_OPTIONS.map((option) => (
+                <button
+                  key={option}
+                  type="button"
+                  aria-pressed={missLimit === option}
+                  className={missLimit === option ? "is-selected" : ""}
+                  onClick={() => {
+                    playSound("click");
+                    setMissLimit(option);
+                  }}
+                >{formatMisses(option)}</button>
+              ))}
+            </div>
+          </fieldset>
 
           <button
             type="button"
-            className="gbtn green big mt-2"
+            className="lobby-primary-action"
             disabled={!isNameValid || isCreating}
             onClick={handleCreate}
           >
-            {isCreating ? "Connecting…" : "Create"}
+            <Crown size={18} aria-hidden="true" />
+            {isCreating ? "Creating private room…" : "Create Private Room"}
           </button>
+          {!isNameValid && <p className="lobby-inline-note" role="status">Enter your name to create a room.</p>}
         </section>
 
-        {/* Join Panel */}
-        <section className={`panel ${tab !== "join" ? "hid" : ""}`} aria-hidden={tab !== "join"}>
-          <label className="field">
-            Room code from your host
-            <input
-              type="text"
-              className="code"
-              maxLength={6}
-              placeholder="ABC123"
-              autoCapitalize="characters"
-              tabIndex={tab === "join" ? 0 : -1}
-              value={roomCode}
-              onChange={(e) => setRoomCode(e.target.value.replace(/[^a-zA-Z0-9]/g, "").toUpperCase())}
-            />
-          </label>
-          {roomCode.length > 0 && !/^[A-Z0-9]{6}$/.test(roomCode.trim().toUpperCase()) && (
-            <p className="text-xs text-amber-200" role="status">Enter a valid 6-character room code.</p>
-          )}
-          <p className="small">
-            Ask your host for the 6-character code, or open the invite link they sent.
-          </p>
-          <span style={{ flex: 1 }} />
-          <button
-            type="button"
-            className="gbtn green big"
-            disabled={!isJoinValid || isJoining}
-            onClick={handleJoin}
-          >
-            {isJoining ? "Connecting…" : "Join"}
+        <section className="lobby-panel your-lobby-panel" aria-labelledby="your-lobby-heading">
+          <div className="lobby-panel-heading">
+            <div>
+              <span className="lobby-eyebrow">GATHER YOUR COMPANY</span>
+              <h2 id="your-lobby-heading">Your Lobby</h2>
+            </div>
+            <span className="lobby-heading-icon"><Users size={19} aria-hidden="true" /></span>
+          </div>
+
+          <div className="lobby-invite-preview">
+            <div className="lobby-invite-label">
+              <span>PRIVATE ROOM CODE</span>
+              <span className="lobby-lock-indicator">SECURE INVITE</span>
+            </div>
+            <div className="lobby-code-placeholder" aria-live="polite">••••••</div>
+            <p>Your shareable code appears here once your private room is created.</p>
+          </div>
+
+          <div className="lobby-roster-heading">
+            <span>SEAT PREVIEW</span>
+            <span>{seats} seats</span>
+          </div>
+          <div className="lobby-preview-slots" aria-label="Lobby seat preview">
+            {Array.from({ length: seats }, (_, index) => (
+              <div className={`lobby-preview-slot ${index === 0 ? "is-you" : ""}`} key={index}>
+                {index === 0 ? (
+                  <>
+                    <span className="lobby-preview-avatar">{initialLetter}</span>
+                    <span className="lobby-preview-player">
+                      <strong>{profile.name.trim() || "Your name"}</strong>
+                      <small>You · {profile.token || "Pawn"}</small>
+                    </span>
+                    <span className="lobby-ready-tag"><Check size={12} /> You</span>
+                  </>
+                ) : (
+                  <>
+                    <span className="lobby-open-seat"><Users size={15} /></span>
+                    <span className="lobby-preview-player">
+                      <strong>Open seat</strong>
+                      <small>Waiting for a player</small>
+                    </span>
+                    <span className="lobby-waiting-tag">Invite</span>
+                  </>
+                )}
+              </div>
+            ))}
+          </div>
+
+          <div className="lobby-join">
+            <label className="lobby-control-label" htmlFor="join-room-code">Have a room code?</label>
+            <div className="lobby-join-row">
+              <input
+                id="join-room-code"
+                type="text"
+                maxLength={6}
+                placeholder="ENTER CODE"
+                autoCapitalize="characters"
+                autoComplete="off"
+                value={roomCode}
+                onChange={(event) => setRoomCode(event.target.value.replace(/[^a-zA-Z0-9]/g, "").toUpperCase())}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter") handleJoin();
+                }}
+              />
+              <button type="button" disabled={!isJoinValid || isJoining} onClick={handleJoin}>
+                {isJoining ? "Joining…" : "Join"}
+              </button>
+            </div>
+            {roomCode.length > 0 && !/^[A-Z0-9]{6}$/.test(roomCode) && (
+              <p className="lobby-inline-note" role="status">Enter a valid 6-character room code.</p>
+            )}
+          </div>
+
+          <div className="lobby-ai-section">
+            <div className="lobby-ai-heading">
+              <span><Bot size={16} aria-hidden="true" /> PLAY AGAINST AI</span>
+              <span>Quick match</span>
+            </div>
+            <div className="lobby-ai-options" role="group" aria-label="AI match size">
+              {[1, 2, 3].map((botCount) => (
+                <button
+                  key={botCount}
+                  type="button"
+                  aria-pressed={aiBotCount === botCount}
+                  className={aiBotCount === botCount ? "is-selected" : ""}
+                  onClick={() => {
+                    playSound("click");
+                    setAiBotCount(botCount);
+                  }}
+                >
+                  <strong>1v{botCount}</strong>
+                  <span>{botCount} {botCount === 1 ? "opponent" : "opponents"}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <button type="button" className="lobby-offline-action" onClick={handleOffline}>
+            <span className="lobby-offline-icon"><Bot size={20} aria-hidden="true" /></span>
+            <span><strong>Play Offline vs AI</strong><small>Start now · 1v{aiBotCount}</small></span>
+            <span className="lobby-offline-arrow" aria-hidden="true">→</span>
           </button>
         </section>
       </div>
 
-      {roomError && (
-        <p className="mt-2 rounded-lg border border-red-400/40 bg-red-500/10 px-3 py-2 text-center text-sm text-red-200" role="alert">
-          {roomError}
-        </p>
-      )}
-      {connectionError && (
-        <p className="banner info mt-2" role="status">
-          {connectionError}
+      {(roomError || connectionError) && (
+        <p className="lobby-error" role={roomError ? "alert" : "status"}>
+          {roomError || connectionError}
         </p>
       )}
       {connectionStatus === "connecting" && (
-        <p className="small mt-2" role="status">Connecting to the room service…</p>
+        <p className="lobby-sr-status" role="status">Connecting to the room service…</p>
       )}
 
-      <div className="mt-2 w-full rounded-xl border border-sky-400/30 bg-[#1b0f3b] p-2.5">
-        <p className="mb-1.5 text-center text-xs font-bold text-sky-200">VS AI match size</p>
-        <div className="grid grid-cols-3 gap-1.5">
-          {[1, 2, 3].map((botCount) => (
-            <button
-              key={botCount}
-              type="button"
-              aria-pressed={aiBotCount === botCount}
-              className={`gbtn sm flex flex-col items-center justify-center py-1.5 ${
-                aiBotCount === botCount ? "blue" : "off"
-              }`}
-              onClick={() => {
-                playSound("click");
-                setAiBotCount(botCount);
-              }}
-            >
-              <span className="font-extrabold">1v{botCount}</span>
-              <span className="text-[9px]">{botCount} {botCount === 1 ? "Bot" : "Bots"}</span>
+      <footer className="lobby-footer">
+        <p className="lobby-tip"><Lightbulb size={15} aria-hidden="true" />{TIPS_DATA[tipIndex]}</p>
+        <div className="lobby-footer-links">
+          {isPWAInstallable && (
+            <button type="button" onClick={handleInstallClick}>
+              <Download size={13} aria-hidden="true" /> Install app
             </button>
-          ))}
+          )}
+          <button type="button" onClick={() => {
+            playSound("click");
+            onOpenWhatsNew();
+          }}>What’s new</button>
+          <span><Clock3 size={12} aria-hidden="true" /> Take your place at the table</span>
         </div>
-      </div>
-
-      <button
-        type="button"
-        className="gbtn blue big mt-2"
-        onClick={() => {
-          playSound("click");
-          onStartOffline({ selectedState, matchLength, missLimit, botCount: aiBotCount });
-        }}
-      >
-        Play offline vs AI (1v{aiBotCount})
-      </button>
-
-      {isPWAInstallable && (
-        <div className="install mt-2">
-          <button type="button" className="gbtn sm blue" onClick={handleInstallClick}>
-            <Download className="lu w-4 h-4" />
-            Install the app
-          </button>
-        </div>
-      )}
-
-      {/* What's new link */}
-      <button
-        type="button"
-        className="newslink"
-        onClick={() => {
-          playSound("click");
-          onOpenWhatsNew();
-        }}
-      >
-        What's new
-      </button>
-
-      {/* Rotating tips */}
-      <p className="tips" aria-live="off">
-        <Lightbulb className="lucide lucide-lightbulb lu text-amber-300" />
-        <span>{TIPS_DATA[tipIndex]}</span>
-      </p>
-    </>
+      </footer>
+    </div>
   );
 }

@@ -1,6 +1,7 @@
 import React from 'react';
 import SettingsModal from './SettingsModal';
 import { ArrowLeft, Wifi, PauseCircle, Clock } from 'lucide-react';
+import { LogoCrown } from './Icons';
 import { playSound } from '../audio/soundEngine';
 
 export default function HeaderHUD({ 
@@ -8,10 +9,28 @@ export default function HeaderHUD({
   roomCode = null, 
   round = 1, 
   timeLeft = null, 
-  onLeave = null 
+  onLeave = null,
+  profile = null,
+  connectionStatus = "disconnected",
+  offline = false,
+  lobbyHeader = false
 }) {
+  const connectionLabel = offline
+    ? "Offline room"
+    : connectionStatus === "connected"
+      ? "Connected"
+      : connectionStatus === "connecting"
+        ? "Connecting"
+        : "Disconnected";
+
   return (
-    <header className="w-full flex items-center justify-between gap-2 px-1 py-1.5 select-none text-xs">
+    <header className={`w-full flex items-center justify-between gap-2 px-1 py-1.5 select-none text-xs ${lobbyHeader ? "lobby-hud-header" : ""}`}>
+      {lobbyHeader && (
+        <div className="lobby-hud-brand" aria-label="Bahumat Taash">
+          <LogoCrown />
+          <span>BAHUMAT TAASH</span>
+        </div>
+      )}
       {/* Left pill cluster: ROUND, Turn timer, Status */}
       <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none">
         {inGame && onLeave && (
@@ -57,11 +76,22 @@ export default function HeaderHUD({
 
       <div className="flex-1" />
 
-      {/* Right pill cluster: Latency badge + Settings Gear */}
+      {/* Right pill cluster: Connection status + Settings */}
       <div className="flex items-center gap-2 shrink-0">
-        <div className="flex items-center gap-1 bg-[#1a0c3b]/85 border border-white/10 px-2.5 py-1 rounded-full text-[11px] font-mono text-emerald-400 shadow-md">
-          <Wifi className="w-3 h-3 text-emerald-400" />
-          <span>185ms</span>
+        {lobbyHeader && profile && (
+          <div className="lobby-hud-profile">
+            <span className="lobby-hud-avatar" style={{ "--c": "#C9A45C" }}>
+              {profile.photo
+                ? <img src={profile.photo} alt="" draggable={false} />
+                : (profile.name?.trim()[0] || "?").toUpperCase()}
+            </span>
+            <span>{profile.name?.trim() || "Player"}</span>
+          </div>
+        )}
+        <div className={`lobby-hud-connection ${connectionStatus === "connected" && !offline ? "is-connected" : ""}`} role="status">
+          <span className={`lobby-status-dot ${connectionStatus === "connected" && !offline ? "is-live" : ""}`} />
+          <Wifi className="w-3 h-3" aria-hidden="true" />
+          <span>{connectionLabel}</span>
         </div>
 
         <SettingsModal />

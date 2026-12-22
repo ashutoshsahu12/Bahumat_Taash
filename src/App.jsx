@@ -122,12 +122,7 @@ export default function App() {
 
       {/* 1. SETUP / LANDING SCREEN */}
       {screen === "setup" && (
-        <main className="screen form">
-          <div className="hud">
-            <span className="sp" />
-            <HeaderHUD />
-          </div>
-
+        <main className="screen form lobby-screen">
           <RoomSetup
             profile={profile}
             onOpenLookCustomizer={() => setIsLookModalOpen(true)}
@@ -146,8 +141,16 @@ export default function App() {
 
       {/* 2. LOBBY / WAITING SCREEN */}
       {screen === "lobby" && room && (
-        <main className="screen form">
-          <HeaderHUD inGame={true} roomCode={room.code} onLeave={leaveRoom} />
+        <main className="screen form waiting-screen">
+          <HeaderHUD
+            inGame={true}
+            roomCode={room.code}
+            onLeave={leaveRoom}
+            profile={profile}
+            connectionStatus={connectionStatus}
+            offline={room.offline}
+            lobbyHeader={true}
+          />
           {(room.offline ? connectionError : connectionError || connectionStatus !== "connected") && (
             <p className="mx-auto mt-2 w-full max-w-[420px] rounded-lg border border-amber-400/40 bg-amber-400/10 px-3 py-2 text-center text-xs text-amber-200" role="status">
               {connectionError || "Connecting to the room…"}
@@ -178,6 +181,8 @@ export default function App() {
               round={round}
               timeLeft={formatTime(timeRemaining)}
               onLeave={leaveRoom}
+              connectionStatus={connectionStatus}
+              offline={room.offline}
             />
           </div>
           {(room.offline ? connectionError : connectionError || connectionStatus !== "connected") && (
